@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말뚝 문제 풀이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 따뜻하고 친절한 학원 선생님의 칠판 설명, 학부모와 아이가 함께 보는 톤
+   IDEA: 포스터의 '도전 문제' 카드가 그대로 펼쳐진 풀이 노트
+   PICTURE: 정삼각형 땅에 말뚝이 단계별로 박히는 그림 (버튼으로 한 단계씩)
+   COLOUR and TYPE: 포스터와 같은 장밋빛 #6B3346 바탕 + 분홍 #FFDDE4, 나무 말뚝 갈색, 포인트 하늘색 / Black Han Sans 제목 + Noto Sans KR
+   LAYOUT: 한 줄 세로 흐름(모바일 우선) — 문제, 그림+단계, 정답, 다른 방법, 흔한 실수, 신청 문의 */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF6F7,#2A1820);--card:light-dark(#FFFFFF,#3A2430);--ink:light-dark(#2E1A22,#FBEAEE);
+--soft:light-dark(#7A5A66,#D9B9C3);--rose:#6B3346;--roseInk:light-dark(#6B3346,#FFB8C6);--pink:light-dark(#FFDDE4,#56303F);
+--line:light-dark(#EDC9D1,#5A3846);--wood:#A8693F;--woodDark:#7A4A2A;--sky:#3D8BD9;--warn:light-dark(#C8372D,#FF8A80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',sans-serif;overflow-x:clip}
+.hero{background:var(--rose);color:#fff;padding:36px max(5vw,18px) 64px;text-align:center}
+.hero small{display:block;font-size:14px;color:#F6D3DC;letter-spacing:.5px}
+.hero h1{font:400 clamp(40px,10vw,56px)/1.05 'Black Han Sans',sans-serif;margin:10px 0 6px}
+.hero p{margin:0;color:#FFE3EA;font-size:16px}
+main{max-width:640px;margin:-40px auto 0;padding:0 16px 48px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border-radius:22px;padding:22px 20px;box-shadow:0 10px 30px rgba(60,20,35,.12)}
+.tag{display:inline-block;background:var(--rose);color:#fff;border-radius:999px;padding:3px 14px;font-size:14px;font-weight:900}
+.q{margin:12px 0 0;font-size:18px;font-weight:500;line-height:1.7}
+.q b{color:var(--roseInk)}
+.q span{display:block;font-size:15px;color:var(--soft);margin-top:4px}
+h2{font:400 28px/1.15 'Black Han Sans',sans-serif;margin:0 0 12px;color:var(--roseInk)}
+.fig{position:relative;aspect-ratio:320/280;max-width:420px;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.count{text-align:center;font:400 22px/1.2 'Black Han Sans',sans-serif;color:var(--roseInk);min-height:28px;margin:6px 0 0}
+.step{background:var(--pink);border-radius:16px;padding:14px 16px;margin-top:12px;min-height:96px}
+.step strong{display:block;font-size:17px;margin-bottom:2px}
+.nav{display:flex;align-items:center;gap:10px;margin-top:14px}
+.nav button{flex:1;height:48px;border-radius:14px;border:2px solid var(--rose);font:700 16px 'Noto Sans KR',sans-serif;cursor:pointer}
+#prev{background:transparent;color:var(--roseInk)}#next{background:var(--rose);color:#fff}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav button:focus-visible,.call:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--rose)}
+.steps{display:grid;gap:14px}
+.st{margin:0;background:var(--pink);border-radius:16px;padding:14px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+.st svg{width:150px;height:auto;display:block}
+.st figcaption b{display:block;font-size:17px;margin-bottom:2px}
+.st em{font-style:normal;font-weight:900}.br{color:#A8693F}.bl{color:#3D8BD9}
+.sum{width:150px;text-align:center;font:400 34px/1 'Black Han Sans','Noto Sans KR',sans-serif;color:var(--roseInk);white-space:nowrap}
+@media(max-width:420px){.st{grid-template-columns:110px minmax(0,1fr)}.st svg,.sum{width:110px}.sum{font-size:26px}}
+.answer{text-align:center}
+.answer .big{font:400 clamp(56px,16vw,76px)/1 'Black Han Sans',sans-serif;color:var(--roseInk);margin:4px 0 10px}
+.eq{display:inline-block;background:var(--pink);border-radius:14px;padding:10px 18px;font-size:19px;font-weight:700;white-space:nowrap}
+ol{margin:0;padding-left:20px}ol li{margin:6px 0}
+.wrong{border:2px dashed var(--warn)}
+.wrong h2{color:var(--warn)}
+.cta{background:var(--rose);color:#fff;text-align:center}
+.cta h2{color:#fff;margin-bottom:6px}.cta p{margin:0 0 16px;color:#FFE3EA}
+.call{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:16px;background:#fff;color:#6B3346;font-size:20px;font-weight:900;text-decoration:none;white-space:nowrap}
+.cta small{display:block;margin-top:12px;color:#F6D3DC;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.post{transition:transform .35s ease,opacity .35s ease}}
+</style>
+</head>
+<body>
+<header class="hero">
+<small>매썬스수학과학학원 · 초등 방정식반</small>
+<h1>도전 문제 풀이</h1>
+<p>그림으로 한 단계씩 같이 풀어봐요</p>
+</header>
+
+<main>
+<section class="card">
+<span class="tag">도전 문제</span>
+<p class="q">정삼각형 모양의 땅 둘레에 나무 말뚝을 <b>한 변에 4개씩</b>, 같은 간격으로 박는다면 말뚝은 모두 몇 개 필요할까요?<span>(단, 꼭짓점에는 반드시 말뚝을 박습니다.)</span></p>
+</section>
+
+<section class="card" aria-labelledby="t-steps">
+<h2 id="t-steps">그림으로 풀기</h2>
+<div class="steps">
+<figure class="st"><svg viewBox="0 0 320 280" role="img" aria-label="꼭짓점 3곳에 말뚝을 박은 그림"><path d="M160 34 L294 252 L26 252 Z" fill="#F2DCE1" stroke="#6B3346" stroke-width="5" stroke-linejoin="round"></path><rect x="154" y="0" width="12" height="32" rx="2" fill="#A8693F"></rect><path d="M154 32 L160 42 L166 32 Z" fill="#A8693F"></path><rect x="152" y="-4" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="288" y="218" width="12" height="32" rx="2" fill="#A8693F"></rect><path d="M288 250 L294 260 L300 250 Z" fill="#A8693F"></path><rect x="286" y="214" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="20" y="218" width="12" height="32" rx="2" fill="#A8693F"></rect><path d="M20 250 L26 260 L32 250 Z" fill="#A8693F"></path><rect x="18" y="214" width="16" height="7" rx="2" fill="#5A3420"></rect></svg><figcaption><b>1단계 · 꼭짓점 먼저</b>꼭짓점에는 반드시 박아야 하니까 세 꼭짓점에 먼저 <em class="br">3개</em>를 박아요. 꼭짓점 하나는 두 변이 함께 써요.</figcaption></figure>
+<figure class="st"><svg viewBox="0 0 320 280" role="img" aria-label="변마다 사이에 말뚝 2개씩을 더 박은 그림"><path d="M160 34 L294 252 L26 252 Z" fill="#F2DCE1" stroke="#6B3346" stroke-width="5" stroke-linejoin="round"></path><rect x="199" y="73" width="12" height="32" rx="2" fill="#3D8BD9"></rect><path d="M199 105 L205 115 L211 105 Z" fill="#3D8BD9"></path><rect x="197" y="69" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="243" y="145" width="12" height="32" rx="2" fill="#3D8BD9"></rect><path d="M243 177 L249 187 L255 177 Z" fill="#3D8BD9"></path><rect x="241" y="141" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="199" y="218" width="12" height="32" rx="2" fill="#3D8BD9"></rect><path d="M199 250 L205 260 L211 250 Z" fill="#3D8BD9"></path><rect x="197" y="214" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="109" y="218" width="12" height="32" rx="2" fill="#3D8BD9"></rect><path d="M109 250 L115 260 L121 250 Z" fill="#3D8BD9"></path><rect x="107" y="214" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="65" y="145" width="12" height="32" rx="2" fill="#3D8BD9"></rect><path d="M65 177 L71 187 L77 177 Z" fill="#3D8BD9"></path><rect x="63" y="141" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="109" y="73" width="12" height="32" rx="2" fill="#3D8BD9"></rect><path d="M109 105 L115 115 L121 105 Z" fill="#3D8BD9"></path><rect x="107" y="69" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="154" y="0" width="12" height="32" rx="2" fill="#A8693F"></rect><path d="M154 32 L160 42 L166 32 Z" fill="#A8693F"></path><rect x="152" y="-4" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="288" y="218" width="12" height="32" rx="2" fill="#A8693F"></rect><path d="M288 250 L294 260 L300 250 Z" fill="#A8693F"></path><rect x="286" y="214" width="16" height="7" rx="2" fill="#5A3420"></rect><rect x="20" y="218" width="12" height="32" rx="2" fill="#A8693F"></rect><path d="M20 250 L26 260 L32 250 Z" fill="#A8693F"></path><rect x="18" y="214" width="16" height="7" rx="2" fill="#5A3420"></rect></svg><figcaption><b>2단계 · 변 사이 채우기</b>한 변에 4개가 되려면 양 끝 꼭짓점 말고 사이에 2개가 더 필요해요. 변이 3개니까 2 × 3 = <em class="bl">6개</em>.</figcaption></figure>
+<figure class="st"><div class="sum"><span class="br">3</span> + <span class="bl">6</span> = 9</div><figcaption><b>3단계 · 모두 세기</b>꼭짓점 3개와 변 사이 6개를 더하면 9개. 한 변씩 세어 봐도 모두 4개씩이에요!</figcaption></figure>
+</div>
+</section>
+
+<section class="card answer">
+<h2>정답</h2>
+<div class="big">9개</div>
+<div class="eq">(꼭짓점 3개) + (변마다 2개 × 3) = 9</div>
+</section>
+
+<section class="card">
+<h2>간격으로 세는 방법</h2>
+<ol>
+<li>한 변에 말뚝이 4개면, 말뚝 사이의 <b>간격은 3개</b>예요.</li>
+<li>정삼각형은 변이 3개니까 간격은 모두 <b>3 × 3 = 9개</b>.</li>
+<li>땅 둘레처럼 <b>한 바퀴 이어진 길</b>에서는 말뚝 수와 간격 수가 같아요. 그래서 말뚝도 9개!</li>
+</ol>
+</section>
+
+<section class="card wrong">
+<h2>이렇게 틀리기 쉬워요</h2>
+<p style="margin:0">"한 변에 4개, 변이 3개니까 4 × 3 = 12개!"라고 답하는 아이가 많아요. 하지만 <b>꼭짓점의 말뚝은 두 변이 함께 쓰기 때문에</b> 두 번씩 세어진 거예요. 12개에서 겹친 꼭짓점 3개를 빼면 12 − 3 = 9개가 됩니다.</p>
+</section>
+
+<section class="card">
+<h2>방정식반에서는 이렇게 이어져요</h2>
+<p style="margin:0">한 변에 말뚝이 □개라면 필요한 말뚝은 <b>3 × (□ − 1)</b>개예요. 이렇게 규칙을 식으로 세우고, 거꾸로 "말뚝이 15개라면 한 변에는 몇 개일까?"를 푸는 것이 바로 방정식의 시작입니다. 문장을 식으로 바꾸는 힘을 겨울방학에 차근차근 길러요.</p>
+</section>
+
+<section class="card cta">
+<h2>방정식반 신청 · 문의</h2>
+<p>매주 월 · 수 · 금 (시간 추후 공지) · 매썬스수학과학학원</p>
+<a class="call" href="tel:024441278"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B3346" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>02-444-1278</a>
+<small>전화가 바로 연결되지 않으면 위 번호로 직접 걸어주세요.</small>
+</section>
+</main>
+
+</body>
+</html>
